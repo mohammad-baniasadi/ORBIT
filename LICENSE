@@ -1,0 +1,71 @@
+ORBIT CONTRIBUTOR LICENSE — All Rights Reserved
+
+Copyright (c) 2026 Mohammad BaniAsadi. All rights reserved.
+
+1. PURPOSE
+   This software is publicly available solely for code review and
+   contribution purposes. The copyright holder retains full and exclusive
+   ownership of, and all rights to, the software.
+
+2. PERMITTED USE
+   Subject to this License, you may:
+   a) view and review the source code;
+   b) fork, copy, and modify the software only as reasonably necessary to
+      prepare and submit a pull request, patch, or suggestion to the
+      official repository;
+   c) submit contributions intended to improve the software.
+
+   Permission under this section does not grant any right to use, deploy,
+   distribute, publish, or operate the software outside the contribution
+   process.
+
+3. PROHIBITED USE
+   Except as expressly permitted under Section 2, you may NOT, in whole or
+   in part, whether original or modified:
+
+   a) use, run, deploy, host, or operate the software as a website,
+      service, product, or application for yourself or any third party;
+
+   b) copy, distribute, publish, sublicense, sell, rent, lease, transfer,
+      or otherwise make the software or any derivative work available to
+      others;
+
+   c) use the software or any derivative work for commercial purposes;
+
+   d) remove, alter, or obscure this copyright notice or this License.
+
+4. CONTRIBUTIONS AND OWNERSHIP
+   By submitting any contribution, including a pull request, patch, commit,
+   code, documentation, design, suggestion, or other material, you
+   irrevocably assign and transfer to the copyright holder all worldwide
+   right, title, and interest, including all copyright and related rights,
+   in that contribution, royalty-free and without further compensation.
+
+   The copyright holder may use, modify, relicense, distribute, publish,
+   commercialize, or incorporate the contribution into any version of the
+   software, including proprietary or commercial versions, without further
+   permission, notice, or payment.
+
+   You represent that you have the legal right to submit the contribution
+   and that it does not knowingly infringe the rights of any third party.
+
+5. CONTRIBUTOR ATTRIBUTION
+   The copyright holder will make reasonable efforts to preserve fair
+   attribution to accepted contributors through Git history, merged pull
+   requests, a CONTRIBUTORS file, the README, release notes, or similar
+   project documentation.
+
+   Attribution is recognition only and does not grant contributors any
+   ownership, license, control, commercial right, or claim over the
+   software or their contributions.
+
+6. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+   IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES,
+   OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE
+   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+For permissions or questions, contact:
+mohammad.baniasadi1386@gmail.com

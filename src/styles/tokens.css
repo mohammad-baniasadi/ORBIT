@@ -1,0 +1,32 @@
+:root {
+  /* Palette — dark cinematic space UI */
+  --bg: #05070d;
+  --surface: #0b1020;
+  --surface-2: #0e1530;
+  --primary: #7c5cff;
+  --blue: #42c8ff;
+  --purple: #a855f7;
+  --accent: #ffb86b;
+  --text: #f5f7ff;
+  --muted: #8992a8;
+  --line: rgba(142, 160, 200, 0.14);
+
+  /* Type */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  /* Radii */
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 28px;
+
+  /* Layout */
+  --container: 1180px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+
+  /* Elevation */
+  --z-star: -1;
+  --z-orb: 2;
+  --z-nav: 100;
+}

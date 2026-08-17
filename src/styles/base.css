@@ -1,0 +1,158 @@
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(42vw 30vw at 92% 0%, rgba(124, 92, 255, 0.16), transparent 62%),
+    radial-gradient(36vw 28vw at 6% 32%, rgba(66, 200, 255, 0.1), transparent 60%),
+    radial-gradient(46vw 34vw at 82% 100%, rgba(168, 85, 247, 0.1), transparent 62%),
+    radial-gradient(30vw 24vw at 14% 62%, rgba(255, 184, 107, 0.05), transparent 60%);
+  background-repeat: no-repeat;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.45);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1c2440;
+  border-radius: 999px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Fixed starfield — painted under all content */
+.starfield {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-star);
+  pointer-events: none;
+  background-image: radial-gradient(
+      1.5px 1.5px at 12% 22%,
+      rgba(245, 247, 255, 0.8),
+      transparent 100%
+    ),
+    radial-gradient(1px 1px at 28% 68%, rgba(245, 247, 255, 0.5), transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 12%, rgba(66, 200, 255, 0.75), transparent 100%),
+    radial-gradient(1px 1px at 55% 44%, rgba(245, 247, 255, 0.6), transparent 100%),
+    radial-gradient(1.5px 1.5px at 63% 82%, rgba(168, 85, 247, 0.6), transparent 100%),
+    radial-gradient(1px 1px at 74% 28%, rgba(245, 247, 255, 0.7), transparent 100%),
+    radial-gradient(1.5px 1.5px at 83% 62%, rgba(66, 200, 255, 0.55), transparent 100%),
+    radial-gradient(1px 1px at 8% 88%, rgba(245, 247, 255, 0.45), transparent 100%),
+    radial-gradient(1px 1px at 48% 92%, rgba(124, 92, 255, 0.6), transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 38%, rgba(255, 184, 107, 0.55), transparent 100%);
+  background-size: 320px 320px;
+  background-repeat: repeat;
+  opacity: 0.85;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared section shell */
+.section {
+  padding-block: clamp(4.5rem, 9vw, 7.5rem);
+  position: relative;
+}
+
+.container {
+  width: min(var(--container), calc(100% - var(--gutter) * 2));
+  margin-inline: auto;
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
