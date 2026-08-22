@@ -1,15 +1,16 @@
 # ORBIT — Space Exploration Experience
 
-An interactive, bilingual (English / Persian) space exploration web app built with React, Three.js and Vite. Wander the solar system, learn about planets, moons and missions, and get a daily Astronomy Picture of the Day — all in a cinematic, dark-sky interface.
+An interactive multilingual space exploration web app built with React, Three.js and Vite. Wander the solar system, meet its stars up close, learn about planets, moons and missions, and get a daily Astronomy Picture of the Day — all in a cinematic, dark-sky interface.
 
 ## Features
 
 - Interactive 3D solar system built with React Three Fiber
-- Detail pages for every planet and moon
+- Live 3D planet on the home page hero
+- Detail pages for every planet, moon and star
 - Space mission profiles and a timeline of exploration history
-- Compare planets side by side
+- Compare planets and moons side by side
 - Favorites saved locally in your browser
-- Bilingual UI (English and Persian)
+- 15 languages with full RTL support for Persian, Arabic and Hebrew
 - APOD feed from NASA's free API (demo entries if no key is set)
 
 ## Tech Stack
@@ -47,30 +48,60 @@ Copy `.env.example` to `.env` and fill in the values you want:
 
 Never put API keys directly in the client code — always load them through environment variables.
 
+## Internationalization (i18n)
+
+The UI is translated into 15 locales:
+
+`en` · `fa-IR` · `fa-AF` · `ar` · `he` · `az` · `tr` · `uz` · `fa-TJ` · `zh-CN` · `hi` · `de` · `es` · `fr` · `ru`
+
+Translations live in two places:
+
+- `src/i18n/translations/group*.js` — base translation groups shared by all locales
+- `src/i18n/strings/<locale>.js` — per-locale overlay files
+
+The runtime files in `src/i18n/locales-data/` are **generated** — do not edit
+them by hand. After changing any translation, regenerate them:
+
+```bash
+# Merge translation groups + locale overlays into src/i18n/locales-data/
+node scripts/build-locales.mjs
+
+# Optional: validate that a locale file matches the en.js structure exactly
+node scripts/check-locale.mjs fa-IR
+```
+
+To add a new language, create `src/i18n/strings/<code>.js`, register it in
+`src/i18n/index.js`, and run the build script.
+
 ## Project Structure
 
 ```
 ├── public/          # Static assets (audio, images)
-├── scripts/         # Dev/build helper scripts
+├── scripts/         # Locale build/validation scripts
 ├── src/
-│   ├── components/  # UI + 3D components
-│   ├── data/        # Planet, moon and mission data
+│   ├── components/  # UI + 3D components (planets, moons, stars, hero)
+│   ├── data/        # Planet, moon, star, sun and mission data
 │   ├── hooks/       # Custom React hooks
-│   ├── i18n/        # English / Persian localization
+│   ├── i18n/        # 15-language localization system
 │   ├── pages/       # Route pages
 │   ├── services/    # API clients (NASA, chat)
 │   ├── styles/      # CSS
-│   └── utils/       # Helpers
+│   └── utils/       # Helpers (search, planet textures)
 └── index.html
 ```
 
 ## Contributing
+
+Contributions — especially new translations and bug fixes — are welcome:
 
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feature/my-feature`
 3. Commit your changes.
 4. Push to the branch: `git push origin feature/my-feature`
 5. Open a pull request.
+
+If your change touches translations, run
+`node scripts/build-locales.mjs` before opening the PR.
 
 ## License
 
