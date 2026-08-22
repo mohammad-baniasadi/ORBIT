@@ -183,6 +183,7 @@
 /* ============ HERO ============ */
 .hero {
   position: relative;
+  isolation: isolate;
   min-height: 100svh;
   display: grid;
   place-items: center;
@@ -347,10 +348,15 @@
 
 .hero-planet__canvas {
   position: absolute;
-  inset: -32%;
-  width: 164%;
-  height: 164%;
+  inset: -55%;
+  width: 210%;
+  height: 210%;
   pointer-events: none;
+}
+
+.hero__scene:has(.hero-planet.is-live) .hero__stars,
+.hero__scene:has(.hero-planet.is-live) .hero__orbit {
+  display: none;
 }
 
 .hero-planet__atmo {
