@@ -1,4 +1,4 @@
-/* ============ GENERIC PAGE ============ */
+﻿/* ============ GENERIC PAGE ============ */
 .page {
   min-height: 64vh;
   padding-top: clamp(4.5rem, 10vw, 7rem);
@@ -167,7 +167,7 @@
 }
 
 .stat__label {
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   letter-spacing: 0.22em;
   color: var(--muted);
   text-transform: uppercase;
@@ -357,7 +357,7 @@
 
 .panel__label {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.3em;
   color: var(--muted);
   text-transform: uppercase;
@@ -372,7 +372,7 @@
 }
 
 .field__label {
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   letter-spacing: 0.24em;
   color: var(--muted);
   text-transform: uppercase;
@@ -444,7 +444,7 @@
 
 .field__error {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: #ff8f7a;
   letter-spacing: 0.01em;
 }
@@ -583,7 +583,7 @@
 
 .manifest__status {
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   color: #7ce7a8;
   border: 1px solid rgba(124, 231, 168, 0.4);
@@ -630,6 +630,30 @@
   padding-top: clamp(3rem, 7vw, 5rem);
 }
 
+/* Smooth arrival from the grids: the hero rises once on mount */
+@media (prefers-reduced-motion: no-preference) {
+  .dossier-hero__inner {
+    animation: dossier-rise 0.6s ease both;
+  }
+}
+
+@keyframes dossier-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dossier-hero__inner {
+    animation: none;
+  }
+}
+
 .dossier-hero__inner {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
@@ -666,6 +690,10 @@
   gap: 0.9rem;
   align-items: center;
   margin-top: 2rem;
+}
+
+[dir='rtl'] .dossier-hero__actions .btn > span[aria-hidden='true'] {
+  transform: scaleX(-1);
 }
 
 .dossier-body {
@@ -769,7 +797,7 @@
 }
 
 .timeline-stat__label {
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   letter-spacing: 0.22em;
   color: var(--muted);
 }
@@ -846,7 +874,7 @@
 
 .timeline__kicker {
   color: var(--blue);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   margin-bottom: 0.5rem;
@@ -936,7 +964,7 @@
 }
 
 .article-card__time {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -972,7 +1000,7 @@
 }
 
 .article-card__date {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
@@ -1135,7 +1163,7 @@
 }
 
 .compare-contender__type {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   letter-spacing: 0.24em;
   color: var(--blue);
 }
@@ -1253,7 +1281,7 @@
 }
 
 .about-stat__label {
-  font-size: 0.56rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   color: var(--muted);
 }
@@ -1314,7 +1342,7 @@
   margin-top: 1.6rem;
 }
 
-/* ============ CORRIDOR VOYAGE — IMMERSIVE /explore ============ */
+/* ============ CORRIDOR VOYAGE â€” IMMERSIVE /explore ============ */
 .voyage-loading {
   position: fixed;
   inset: 0;
@@ -1372,7 +1400,7 @@
 
 .voyage__kicker {
   color: var(--blue);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   letter-spacing: 0.3em;
   margin-bottom: 1.2rem;
 }
@@ -1466,7 +1494,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1539,7 +1567,7 @@
 }
 
 .story-card__telemetry dt {
-  font-size: 0.52rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   color: var(--muted);
   text-transform: uppercase;
@@ -1548,6 +1576,11 @@
 .story-card__telemetry dd {
   font-size: 0.82rem;
   color: var(--text);
+}
+
+/* The Sun's prologue card carries three readings instead of five */
+.story-card__telemetry--sun {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .story-card__signal {
@@ -1565,7 +1598,7 @@
 .story-card__signal .mono {
   flex: none;
   color: var(--accent);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   padding-top: 0.32rem;
 }
@@ -1593,7 +1626,7 @@
 
 .voyage__outro-kicker {
   color: var(--blue);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   letter-spacing: 0.26em;
   margin-bottom: 1rem;
 }
@@ -1655,29 +1688,20 @@
   z-index: 1;
 }
 
+/* Sizing only â€” the visuals come from .star-orb--sun so the reduced-motion
+   voyage shows the exact same Sun as the star grid and dossier. */
 .voyage__sun-orb {
-  width: min(42vw, 260px);
-  aspect-ratio: 1;
+  --size: min(42vw, 260px);
+  width: var(--size);
+  height: var(--size);
   margin-inline: auto;
   position: relative;
   z-index: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 45%,
-    #fff7d0 0%,
-    #ffd88a 32%,
-    #ffb054 55%,
-    #ff7a3a 74%,
-    rgba(255, 122, 58, 0) 100%
-  );
-  box-shadow:
-    0 0 40px 6px rgba(255, 176, 84, 0.45),
-    0 0 90px 22px rgba(255, 122, 58, 0.18);
 }
 
 @media (max-width: 900px) {
   .voyage__hud {
-    font-size: 0.56rem;
+    font-size: 0.75rem;
   }
 
   .voyage__story {

@@ -1,5 +1,6 @@
-import { planets, missions } from '../data'
+import { planets, missions, stars } from '../data'
 import { PlanetGrid } from '../components/PlanetGrid'
+import { StarCard } from '../components/StarCard'
 import { MissionCard, missionFavKey } from '../components/MissionCard'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { Button } from '../components/ui/Button'
@@ -13,12 +14,14 @@ export function FavoritesPage({ favorites, onToggleFavorite }) {
   const savedMissions = missions.filter((mission) =>
     favorites.includes(missionFavKey(mission.id))
   )
-  const total = savedPlanets.length + savedMissions.length
+  const savedStars = stars.filter((star) => favorites.includes(star.id))
+  const total = savedPlanets.length + savedMissions.length + savedStars.length
 
   return (
     <section className="section page">
       <div className="container">
         <SectionHeading
+          as="h1"
           eyebrow={t('yourStars')}
           title={
             <>
@@ -44,6 +47,23 @@ export function FavoritesPage({ favorites, onToggleFavorite }) {
                   favorites={favorites}
                   onToggleFavorite={onToggleFavorite}
                 />
+              </>
+            ) : null}
+
+            {savedStars.length ? (
+              <>
+                <h2 className="fav-block-title">{t('starsBlock')}</h2>
+                <ul className="grid stars-grid">
+                  {savedStars.map((star, index) => (
+                    <li key={star.id} className="grid__item" style={{ '--i': index }}>
+                      <StarCard
+                        star={star}
+                        isFavorite
+                        onToggleFavorite={() => onToggleFavorite(star.id)}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </>
             ) : null}
 

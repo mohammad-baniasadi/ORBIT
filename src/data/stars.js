@@ -1,20 +1,12 @@
+import { SUN } from './sun'
+
+// The Sun is defined once in ./sun and shared with the corridor voyage.
 export const stars = [
-  {
-    id: 'sun',
-    name: 'Sun',
-    type: 'G-type main-sequence',
-    distance: '0 ly',
-    radiusLabel: '696,340 km',
-    tempLabel: '5,505°C',
-    color: '#ffd28a',
-    size: 2,
-    description:
-      'Our own star — the furnace that holds the solar system together. It fuses ~600 million tonnes of hydrogen into helium every second, and its light takes eight minutes to reach Earth.',
-    fact: 'The Sun contains 99.8% of all the mass in the solar system.',
-  },
+  SUN,
   {
     id: 'sirius',
     name: 'Sirius',
+    subtitle: 'The Dog Star',
     type: 'Binary · A-type',
     distance: '8.6 ly',
     radiusLabel: '1.7 R☉',
@@ -28,6 +20,7 @@ export const stars = [
   {
     id: 'betelgeuse',
     name: 'Betelgeuse',
+    subtitle: 'The Dying Giant',
     type: 'Red supergiant',
     distance: '~548 ly',
     radiusLabel: '~900 R☉',
@@ -41,6 +34,7 @@ export const stars = [
   {
     id: 'proxima',
     name: 'Proxima Centauri',
+    subtitle: 'Our Nearest Neighbour',
     type: 'Red dwarf',
     distance: '4.24 ly',
     radiusLabel: '0.15 R☉',
@@ -54,6 +48,7 @@ export const stars = [
   {
     id: 'vega',
     name: 'Vega',
+    subtitle: 'The Brilliant Blue-White',
     type: 'A-type main-sequence',
     distance: '25 ly',
     radiusLabel: '2.4 R☉',
@@ -67,6 +62,7 @@ export const stars = [
   {
     id: 'rigel',
     name: 'Rigel',
+    subtitle: "Orion's Powerhouse",
     type: 'Blue supergiant',
     distance: '~860 ly',
     radiusLabel: '~78 R☉',
@@ -80,6 +76,7 @@ export const stars = [
   {
     id: 'antares',
     name: 'Antares',
+    subtitle: 'The Heart of the Scorpion',
     type: 'Red supergiant',
     distance: '~550 ly',
     radiusLabel: '~680 R☉',
@@ -93,6 +90,7 @@ export const stars = [
   {
     id: 'polaris',
     name: 'Polaris',
+    subtitle: 'The Fixed North Star',
     type: 'Yellow supergiant',
     distance: '~433 ly',
     radiusLabel: '37 R☉',
@@ -106,6 +104,7 @@ export const stars = [
   {
     id: 'aldebaran',
     name: 'Aldebaran',
+    subtitle: 'The Eye of the Bull',
     type: 'Orange giant',
     distance: '65 ly',
     radiusLabel: '44 R☉',
@@ -119,6 +118,7 @@ export const stars = [
   {
     id: 'deneb',
     name: 'Deneb',
+    subtitle: "The Swan's Bright Tail",
     type: 'Blue-white supergiant',
     distance: '~2,600 ly',
     radiusLabel: '~203 R☉',
@@ -132,6 +132,7 @@ export const stars = [
   {
     id: 'barnard',
     name: "Barnard's Star",
+    subtitle: 'The Swift Red Dwarf',
     type: 'Red dwarf',
     distance: '5.96 ly',
     radiusLabel: '0.19 R☉',
@@ -145,6 +146,7 @@ export const stars = [
   {
     id: 'eta-carinae',
     name: 'Eta Carinae',
+    subtitle: 'The Time-Bomb Star',
     type: 'Luminous blue variable',
     distance: '~7,500 ly',
     radiusLabel: '~60 R☉',
@@ -158,6 +160,7 @@ export const stars = [
   {
     id: 'tauri',
     name: 'Pleiades · Seven Sisters',
+    subtitle: 'The Seven Sisters',
     type: 'Open cluster',
     distance: '~444 ly',
     radiusLabel: '~15 ly across',
@@ -171,6 +174,7 @@ export const stars = [
   {
     id: 'omega-centauri',
     name: 'Omega Centauri',
+    subtitle: 'The Great Star Sphere',
     type: 'Globular cluster',
     distance: '~15,800 ly',
     radiusLabel: '~150 ly across',

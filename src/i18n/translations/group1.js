@@ -7,7 +7,7 @@ export default {
       "moons": { "title": "Moons", "items": ["The Moon","Phobos","Deimos","Io","Europa","Ganymede","Callisto","Titan","Enceladus","Mimas","Miranda","Triton","Charon"] },
       "milky_way": { "title": "Milky Way", "items": ["Sun","Sirius","Betelgeuse","Proxima Centauri","Vega","Rigel","Antares","Polaris","Aldebaran","Deneb","Barnard's Star","Eta Carinae","Pleiades · Seven Sisters","Omega Centauri"] }
     },
-    "ui": { "home": "Home","explore": "Explore","moons": "Moons","missions": "Missions","timeline": "Timeline","learn": "Learn","compare": "Compare","about": "About","saved": "Saved","worldCatalog": "World catalog","exploreWorlds": "Explore Worlds","satelliteRegistry": "Satellite registry","everyMoon": "Every moon on record","openRegistry": "Open the full registry","milkyWayEyebrow": "Field guide · stars","starsOf": "Stars of the Milky Way" }
+    "ui": { "home": "Home","explore": "Explore","moons": "Moons","missions": "Missions","timeline": "Timeline","learn": "Learn","compare": "Compare","about": "About","saved": "Saved","worldCatalog": "World catalog","exploreWorlds": "Explore Worlds","satelliteRegistry": "Satellite registry","everyMoon": "Every moon on record","openRegistry": "Open the full registry","milkyWayEyebrow": "Field guide · stars","starsOf": "Stars of the Milky Way", "heroEyebrow": "Mission control · open channel","homeIntro": "A living atlas of planets, moons, stars and missions — tracked, decoded and filed for curious minds. Start with the explorer or plot your own course." }
   },
   "fr": {
     "title": "ORBIT",

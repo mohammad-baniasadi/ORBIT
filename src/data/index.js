@@ -23,12 +23,14 @@ import {
   formatMetric,
 } from './comparisons'
 import { stars, getStarById } from './stars'
+import { SUN, getSun, SUN_EXPLORE_ROUTE } from './sun'
 import {
   moons,
   MOON_COUNTS,
   moonsForPlanet,
   getMoonById,
 } from './moons'
+import { CELESTIAL_OBJECTS, getCelestialById } from './celestial'
 
 export {
   planets,
@@ -53,8 +55,13 @@ export {
   formatMetric,
   stars,
   getStarById,
+  SUN,
+  getSun,
+  SUN_EXPLORE_ROUTE,
   moons,
   MOON_COUNTS,
   moonsForPlanet,
   getMoonById,
+  CELESTIAL_OBJECTS,
+  getCelestialById,
 }

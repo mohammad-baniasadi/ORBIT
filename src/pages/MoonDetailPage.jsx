@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { getMoonById, moonsForPlanet, getPlanetById } from '../data'
-import { MoonOrb } from '../components/ui/MoonOrb'
+import { MoonCanvas } from '../components/ui/MoonCanvas'
 import { StatBlock } from '../components/ui/StatBlock'
 import { Tag } from '../components/ui/Tag'
 import { SectionHeading } from '../components/ui/SectionHeading'
@@ -46,6 +46,8 @@ export function MoonDetailPage() {
     .filter((m) => m.id !== moon.id)
     .slice(0, 6)
   const diameter = formatDiameter(moon)
+  const radiusKm = moon.radiusKm || (moon.diameterKm ? Math.round(moon.diameterKm / 2) : null)
+  const radius = radiusKm ? `${radiusKm.toLocaleString()} km` : '—'
   const displayName = nameOf('moons', moon.name)
   const subtitle = profile.subtitle || moon.subtitle || parentName
   const description = profile.desc || moon.description
@@ -60,7 +62,7 @@ export function MoonDetailPage() {
           <div className="moon-hero__scene">
             <span className="planet-hero__orbit planet-hero__orbit--a" aria-hidden="true" />
             <span className="planet-hero__orbit planet-hero__orbit--b" aria-hidden="true" />
-            <MoonOrb moon={moon} className="moon-hero__orb" />
+            <MoonCanvas moon={moon} className="moon-hero__orb" />
           </div>
 
           <div className="moon-hero__copy">
@@ -84,6 +86,7 @@ export function MoonDetailPage() {
             </div>
 
             <div className="moon-hero__stats">
+              <StatBlock value={radius} label={t('radius')} />
               <StatBlock value={diameter || '—'} label={t('diameter')} />
               <StatBlock value={density} unit="g/cm³" label="Density" />
               <StatBlock value={moon.discoveryYear || '—'} label={t('discovered')} />
@@ -118,6 +121,12 @@ export function MoonDetailPage() {
             </p>
 
             <div className="moon-body__details">
+              {moon.group ? (
+                <div>
+                  <span className="mono">{t('group')}</span>
+                  <b>{groupLabel(moon.group)}</b>
+                </div>
+              ) : null}
               {moon.designation ? (
                 <div>
                   <span className="mono">{t('designation')}</span>

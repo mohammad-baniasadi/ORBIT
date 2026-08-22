@@ -352,6 +352,157 @@ export function drawPlanet(ctx, w, h, id) {
   }
 }
 
+/* ---------- procedural moon textures ---------- */
+
+const MOON_TONES = {
+  earth: ['#c4c8cf', '#8b939e'],
+  mars: ['#a8988d', '#7c6b5d'],
+  jupiter: ['#c8b495', '#9a7f58'],
+  saturn: ['#d9cfb6', '#a99a7d'],
+  uranus: ['#b7d9df', '#8fb9c2'],
+  neptune: ['#9fb3c9', '#6e8aa8'],
+  pluto: ['#cbbaa0', '#a08b6e'],
+}
+
+const MOON_LOOKS = {
+  'phobos-mars': { kind: 'rocky', base: '#9b9188', patch: '#5c5148', craters: 60, maxR: 8 },
+  'deimos-mars': { kind: 'rocky', base: '#b3a99f', patch: '#75695e', craters: 26, maxR: 6 },
+  'io-jupiter': { kind: 'volcanic', base: '#e5c86a', patch: '#b98a34', craters: 12, maxR: 8 },
+  'ganymede-jupiter': { kind: 'rocky', base: '#b2a58f', patch: '#6d5f4c', craters: 80, maxR: 9 },
+  'callisto-jupiter': { kind: 'rocky', base: '#8c8072', patch: '#4c443b', craters: 190, maxR: 9 },
+  'enceladus-saturn': { kind: 'ice', base: '#f4f8fb', patch: '#d8e2ea', craters: 6, maxR: 4 },
+  'mimas-saturn': { kind: 'ice', base: '#edf2f6', patch: '#cdd6de', craters: 3, maxR: 18 },
+  'tethys-saturn': { kind: 'ice', base: '#e6ebef', patch: '#c8d1d8', craters: 18, maxR: 8 },
+  'dione-saturn': { kind: 'ice', base: '#e2e8ec', patch: '#c0cbd2', craters: 20, maxR: 6 },
+  'rhea-saturn': { kind: 'ice', base: '#dde3e8', patch: '#b6c2cb', craters: 30, maxR: 7 },
+  'iapetus-saturn': { kind: 'twoTone', base: '#e6e0d2', dark: '#3b352c', craters: 30, maxR: 7 },
+  'hyperion-saturn': { kind: 'sponge', base: '#b99982', patch: '#8a6f5d', craters: 70, maxR: 9 },
+  'phoebe-saturn': { kind: 'dark', base: '#5a5550', patch: '#3a3632', craters: 60, maxR: 8 },
+  'janus-saturn': { kind: 'ice', base: '#d9e0e6', patch: '#b3bfc9', craters: 22, maxR: 6 },
+  'epimetheus-saturn': { kind: 'ice', base: '#d7dee4', patch: '#b2bec8', craters: 20, maxR: 6 },
+  'pandora-saturn': { kind: 'ice', base: '#d5dde3', patch: '#adb9c4', craters: 18, maxR: 6 },
+  'prometheus-saturn': { kind: 'ice', base: '#d3dbe2', patch: '#abb8c3', craters: 18, maxR: 6 },
+  'pan-saturn': { kind: 'ice', base: '#e2e7ec', patch: '#c3cdd5', craters: 8, maxR: 5 },
+  'daphnis-saturn': { kind: 'ice', base: '#e0e5ea', patch: '#bfc9d2', craters: 10, maxR: 5 },
+  'ariel-uranus': { kind: 'ice', base: '#d4dade', patch: '#aeb8c0', craters: 40, maxR: 7 },
+  'miranda-uranus': { kind: 'ice', base: '#ccd3d8', patch: '#9aa6ae', craters: 20, maxR: 10 },
+  'oberon-uranus': { kind: 'rocky', base: '#8d8d90', patch: '#5d5d61', craters: 70, maxR: 9 },
+  'titania-uranus': { kind: 'rocky', base: '#9b9ba0', patch: '#6f6f76', craters: 50, maxR: 8 },
+  'umbriel-uranus': { kind: 'dark', base: '#6f6b68', patch: '#4b4846', craters: 30, maxR: 8 },
+  'nereid-neptune': { kind: 'rocky', base: '#a7a49e', patch: '#7c7871', craters: 45, maxR: 8 },
+  'proteus-neptune': { kind: 'dark', base: '#64605c', patch: '#423f3c', craters: 40, maxR: 8 },
+  'triton-neptune': { kind: 'ice', base: '#f0dce2', patch: '#c9a4b4', craters: 8, maxR: 6 },
+  'charon-pluto': { kind: 'redCap', base: '#b6b0aa', patch: '#7d7772', craters: 40, maxR: 8 },
+  'hydra-pluto': { kind: 'ice', base: '#cfd6db', patch: '#a8b3bc', craters: 20, maxR: 6 },
+  'nix-pluto': { kind: 'rocky', base: '#b5ada3', patch: '#8c8277', craters: 30, maxR: 7 },
+  'kerberos-pluto': { kind: 'rocky', base: '#a9a19a', patch: '#7e756d', craters: 30, maxR: 7 },
+  'styx-pluto': { kind: 'rocky', base: '#b0a9a2', patch: '#857d76', craters: 20, maxR: 6 },
+}
+
+function drawMoonTexture(ctx, w, h, look, id) {
+  const rng = mulberry32(id.length * 1000 + (id.charCodeAt(0) || 0) * 31)
+  switch (look.kind) {
+    case 'volcanic': {
+      fill(ctx, w, h, look.base)
+      for (let i = 0; i < 26; i++) {
+        ctx.fillStyle = rgba('#f5e6a8', 0.06 + rng() * 0.1)
+        ctx.beginPath()
+        ctx.arc(rng() * w, rng() * h, 6 + rng() * 22, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      for (let i = 0; i < 14; i++) {
+        ctx.fillStyle = rgba('#4a2f1e', 0.35 + rng() * 0.3)
+        ctx.beginPath()
+        ctx.ellipse(rng() * w, rng() * h, (0.02 + rng() * 0.05) * w, (0.012 + rng() * 0.03) * w, rng() * Math.PI, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = rgba(rng() > 0.5 ? '#ffffff' : '#d96a3a', 0.05 + rng() * 0.1)
+        ctx.beginPath()
+        ctx.arc(rng() * w, rng() * h, 3 + rng() * 10, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      break
+    }
+    case 'ice': {
+      fill(ctx, w, h, look.base)
+      for (let i = 0; i < 26; i++) {
+        const y = rng() * h
+        ctx.strokeStyle = rgba(look.patch || '#d8e2ea', 0.08 + rng() * 0.16)
+        ctx.lineWidth = 0.8 + rng() * 1.6
+        ctx.beginPath()
+        ctx.moveTo(-10, y)
+        ctx.bezierCurveTo(w * 0.3, y + (rng() * 2 - 1) * 18, w * 0.7, y + (rng() * 2 - 1) * 18, w + 10, y)
+        ctx.stroke()
+      }
+      drawCraters(ctx, w, h, rng, look.craters, look.maxR)
+      break
+    }
+    case 'twoTone': {
+      fill(ctx, w, h, look.base)
+      ctx.fillStyle = look.dark
+      ctx.beginPath()
+      ctx.ellipse(w * 0.28, h * 0.5, w * 0.42, h * 0.58, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = 'rgba(0,0,0,0.18)'
+      ctx.beginPath()
+      ctx.ellipse(w * 0.62, h * 0.5, w * 0.28, h * 0.5, 0, 0, Math.PI * 2)
+      ctx.fill()
+      drawCraters(ctx, w, h, rng, look.craters, look.maxR)
+      break
+    }
+    case 'dark': {
+      fill(ctx, w, h, look.base)
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = rgba(look.patch || '#3a3632', 0.3)
+        ctx.beginPath()
+        ctx.ellipse(rng() * w, rng() * h, (0.03 + rng() * 0.07) * w, (0.02 + rng() * 0.04) * w, rng() * Math.PI, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      drawCraters(ctx, w, h, rng, look.craters, look.maxR)
+      break
+    }
+    case 'redCap': {
+      fill(ctx, w, h, look.base)
+      const g = ctx.createLinearGradient(0, 0, 0, h * 0.18)
+      g.addColorStop(0, '#7a3b2e')
+      g.addColorStop(1, 'rgba(122,59,46,0)')
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, w, h * 0.18)
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = rgba(look.patch || '#7d7772', 0.25)
+        ctx.beginPath()
+        ctx.ellipse(rng() * w, rng() * h, (0.03 + rng() * 0.07) * w, (0.02 + rng() * 0.04) * w, rng() * Math.PI, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      drawCraters(ctx, w, h, rng, look.craters, look.maxR)
+      break
+    }
+    case 'sponge': {
+      fill(ctx, w, h, look.base)
+      for (let i = 0; i < 120; i++) {
+        ctx.fillStyle = rgba(look.patch || '#8a6f5d', 0.12 + rng() * 0.16)
+        ctx.beginPath()
+        ctx.arc(rng() * w, rng() * h, 4 + rng() * 16, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      drawCraters(ctx, w, h, rng, look.craters, look.maxR)
+      break
+    }
+    case 'rocky':
+    default: {
+      fill(ctx, w, h, look.base)
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = rgba(look.patch || '#8b939e', 0.22 + rng() * 0.12)
+        ctx.beginPath()
+        ctx.ellipse(rng() * w, rng() * h, (0.04 + rng() * 0.09) * w, (0.02 + rng() * 0.05) * w, rng() * Math.PI, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      drawCraters(ctx, w, h, rng, look.craters, look.maxR)
+    }
+  }
+}
+
 const CANVAS_CACHE = {}
 
 export function getPlanetCanvas(id, w = 512, h = 256) {
@@ -360,6 +511,7 @@ export function getPlanetCanvas(id, w = 512, h = 256) {
     canvas.width = w
     canvas.height = h
     const ctx = canvas.getContext('2d')
+    if (!ctx) return null
     drawPlanet(ctx, w, h, id)
     CANVAS_CACHE[id] = canvas
   }
@@ -368,5 +520,43 @@ export function getPlanetCanvas(id, w = 512, h = 256) {
 
 export function getPlanetTextureData(id, w = 512, h = 256) {
   const canvas = getPlanetCanvas(id, w, h)
-  return canvas.getContext('2d').getImageData(0, 0, w, h).data
+  if (!canvas) return null
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  return ctx.getImageData(0, 0, w, h).data
+}
+
+const MOON_CACHE = {}
+
+// Moons that also exist as named worlds in the planet catalog — render them with
+// the exact same texture the 3D corridor and mission orbs use, so the look is
+// identical on every page.
+const MOON_TEXTURE_ALIASES = {
+  'moon-earth': 'moon',
+  'europa-jupiter': 'europa',
+  'titan-saturn': 'titan',
+}
+
+export function getMoonTextureData(moon, w = 512, h = 256) {
+  const alias = MOON_TEXTURE_ALIASES[moon.id]
+  if (alias) return getPlanetTextureData(alias, w, h)
+  const key = `moon:${moon.id}`
+  if (!MOON_CACHE[key]) {
+    const tones = MOON_TONES[moon.planetId] || MOON_TONES.earth
+    const look = MOON_LOOKS[moon.id] || {
+      kind: 'rocky',
+      base: tones[0],
+      patch: tones[1],
+      craters: 60,
+      maxR: 8,
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    drawMoonTexture(ctx, w, h, look, moon.id)
+    MOON_CACHE[key] = ctx.getImageData(0, 0, w, h).data
+  }
+  return MOON_CACHE[key]
 }

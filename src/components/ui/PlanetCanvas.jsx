@@ -7,7 +7,7 @@ const TH = 256
 
 const SPHERE_MAP_CACHE = {}
 
-function buildSphereMap(size) {
+export function buildSphereMap(size) {
   if (SPHERE_MAP_CACHE[size]) return SPHERE_MAP_CACHE[size]
 
   const half = size / 2
@@ -82,12 +82,14 @@ export function PlanetCanvas({ planet, className = '', style }) {
 
     const reduced = prefersReducedMotion()
     const tex = getPlanetTextureData(planet.id)
+    if (!tex) return undefined
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const cssSize = Math.round(canvas.clientWidth) || 128
     const size = Math.round(cssSize * dpr)
     canvas.width = size
     canvas.height = size
     const ctx = canvas.getContext('2d')
+    if (!ctx) return undefined
     const { uBase, v, shade } = buildSphereMap(size)
     const img = ctx.createImageData(size, size)
     const out = img.data

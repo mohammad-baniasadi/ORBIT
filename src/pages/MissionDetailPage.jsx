@@ -5,7 +5,7 @@ import {
   missions,
   timeline,
 } from '../data'
-import { PlanetOrb } from '../components/ui/PlanetOrb'
+import { PlanetCanvas } from '../components/ui/PlanetCanvas'
 import { Tag } from '../components/ui/Tag'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { Reveal } from '../components/ui/Reveal'
@@ -66,7 +66,7 @@ export function MissionDetailPage({ favorites, onToggleFavorite }) {
             <span className="planet-hero__orbit planet-hero__orbit--a" aria-hidden="true" />
             <span className="planet-hero__orbit planet-hero__orbit--b" aria-hidden="true" />
             {destination ? (
-              <PlanetOrb planet={destination} className="planet-hero__orb" />
+              <PlanetCanvas planet={destination} className="planet-hero__orb" />
             ) : null}
           </div>
 

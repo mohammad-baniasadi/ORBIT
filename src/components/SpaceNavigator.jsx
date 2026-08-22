@@ -8,7 +8,7 @@ export function SpaceNavigator() {
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
-  const { t, data } = useLanguage()
+  const { t, code, setCode, data } = useLanguage()
   const chat = data().chat || {}
   const welcome = chat.welcome || ''
   const fallbackReply = chat.fallback || ''
@@ -62,7 +62,13 @@ export function SpaceNavigator() {
     setTyping(true)
 
     try {
-      const reply = await getChatReply(history, { replies, fallback: fallbackReply })
+      const { reply, locale } = await getChatReply(history, {
+        code,
+        replies,
+        fallback: fallbackReply,
+        welcome,
+      })
+      if (locale && locale !== code) setCode(locale)
       setMessages((prev) => [
         ...prev,
         { id: nextId++, role: 'assistant', content: reply },
@@ -126,7 +132,7 @@ export function SpaceNavigator() {
           <span className="navigator__mark" aria-hidden="true" />
           <div className="navigator__head-text">
             <p className="navigator__eyebrow mono">
-              {isLive ? t('navigatorDemo').replace(' · demo link', '') : t('navigatorDemo')}
+              {isLive ? t('guideTitle') : `${t('guideTitle')} · ${t('demoFeed')}`}
             </p>
             <p className="navigator__sub">{t('navigatorSub')}</p>
           </div>

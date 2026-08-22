@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const STORAGE_KEY = 'orbit:music-player'
 const AUDIO_SRC = '/audio/background.mp3'
@@ -66,6 +67,7 @@ export function BackgroundMusicPlayer() {
   const [muted, setMuted] = useState(loadMuted)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isError, setIsError] = useState(false)
+  const { t } = useLanguage()
 
   useEffect(() => {
     const audio = new Audio()
@@ -131,10 +133,10 @@ export function BackgroundMusicPlayer() {
     }
   }
 
-  const label = muted ? 'بازگرداندن صدا' : 'قطع صدا'
+  const label = muted ? t('musicUnmute') : t('musicMute')
 
   return (
-    <div className="nav-music" dir="rtl" role="group" aria-label="موسیقی پس‌زمینه">
+    <div className="nav-music" role="group" aria-label={t('musicGroup')}>
       <button
         type="button"
         className={`nav-music__toggle ${isPlaying && !muted ? 'is-playing' : ''}`}

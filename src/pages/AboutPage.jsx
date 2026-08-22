@@ -62,6 +62,7 @@ export function AboutPage() {
       <div className="container">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow={t('missionStatement')}
             title={
               <>

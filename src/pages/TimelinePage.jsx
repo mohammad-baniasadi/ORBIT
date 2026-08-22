@@ -16,6 +16,7 @@ export function TimelinePage() {
       <div className="container">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow={t('humanitysPath')}
             title={
               <>

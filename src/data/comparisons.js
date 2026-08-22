@@ -33,7 +33,7 @@ export const comparisons = [
     blurb:
       'Mars is a cold desert with rusted dirt; Titan is a haze-shrouded moon where liquid methane climbs mountains like water does on Earth. Both are candidates for the next boots to leave home.',
     a: 'mars',
-    b: 'titan',
+    b: 'titan-saturn',
   },
 ]
 
@@ -41,19 +41,92 @@ export function getComparisonById(id) {
   return comparisons.find((comparison) => comparison.id === id) || comparisons[0]
 }
 
+// Metric rows are type-aware: each entry extracts its value from a planet or a
+// moon (whichever applies) and returns null when the field does not exist, so
+// the UI can render a fallback placeholder instead of guessing.
 export const COMPARISON_METRICS = [
-  { key: 'distanceLabel', label: 'Distance from Sun' },
-  { key: 'temperature', label: 'Temperature' },
-  { key: 'radiusKm', label: 'Radius', suffix: ' km' },
-  { key: 'massEarth', label: 'Mass (× Earth)' },
-  { key: 'gravityMs', label: 'Gravity', suffix: ' m/s²' },
-  { key: 'dayLabel', label: 'Day length' },
-  { key: 'moons', label: 'Moons' },
+  {
+    key: 'type',
+    labelKey: 'metricType',
+    get: (object, kind) => (kind === 'moon' ? 'moon' : object.type),
+    render: (value, object, kind, ctx) => ctx.typeLabel(value),
+  },
+  {
+    key: 'radiusKm',
+    labelKey: 'metricRadius',
+    suffix: ' km',
+    bar: 'linear',
+    get: (object) => object.radiusKm,
+  },
+  {
+    key: 'diameterKm',
+    labelKey: 'metricDiameter',
+    suffix: ' km',
+    bar: 'linear',
+    get: (object) =>
+      object.diameterKm != null
+        ? object.diameterKm
+        : object.radiusKm != null
+          ? object.radiusKm * 2
+          : null,
+  },
+  {
+    key: 'distanceLabel',
+    labelKey: 'metricDistance',
+    get: (object, kind) => (kind === 'moon' ? null : object.distanceLabel || null),
+  },
+  {
+    key: 'temperature',
+    labelKey: 'metricTemperature',
+    get: (object, kind) => (kind === 'moon' ? null : object.temperature || null),
+  },
+  {
+    key: 'density',
+    labelKey: 'metricDensity',
+    suffix: ' g/cm³',
+    bar: 'linear',
+    get: (object, kind) => (kind === 'moon' ? object.density : null),
+  },
+  {
+    key: 'massEarth',
+    labelKey: 'metricMass',
+    suffix: ' ×',
+    bar: 'log',
+    get: (object, kind) => (kind === 'moon' ? null : object.massEarth ?? null),
+  },
+  {
+    key: 'gravityMs',
+    labelKey: 'metricGravity',
+    suffix: ' m/s²',
+    bar: 'linear',
+    get: (object, kind) => (kind === 'moon' ? null : object.gravityMs ?? null),
+  },
+  {
+    key: 'magnitude',
+    labelKey: 'metricMagnitude',
+    bar: 'linear',
+    get: (object, kind) => (kind === 'moon' ? object.magnitude : null),
+  },
+  {
+    key: 'moons',
+    labelKey: 'metricMoons',
+    get: (object, kind) => (kind === 'moon' ? null : object.moons ?? null),
+  },
+  {
+    key: 'dayLabel',
+    labelKey: 'metricDay',
+    get: (object, kind) => (kind === 'moon' ? null : object.dayLabel || null),
+  },
+  {
+    key: 'discoveryYear',
+    labelKey: 'metricDiscovered',
+    get: (object, kind) => (kind === 'moon' ? object.discoveryYear : null),
+  },
 ]
 
-export function formatMetric(planet, metric) {
-  const value = planet[metric.key]
-  if (metric.key === 'massEarth') return `${value} ×`
-  if (metric.key === 'moons') return String(value)
-  return `${value}${metric.suffix || ''}`
+export function formatMetric(object, kind, metric, ctx) {
+  const raw = metric.get ? metric.get(object, kind) : object[metric.key]
+  if (raw == null || raw === '') return '—'
+  if (metric.render) return metric.render(raw, object, kind, ctx)
+  return `${raw}${metric.suffix || ''}`
 }

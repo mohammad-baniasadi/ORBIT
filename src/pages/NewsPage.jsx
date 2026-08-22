@@ -15,6 +15,7 @@ export function NewsPage() {
       <div className="container">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow={t('signalRoom')}
             title={
               <>

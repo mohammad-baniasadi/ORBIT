@@ -1,4 +1,5 @@
 import { PlanetExplorer } from '../components/PlanetExplorer'
+import { Hero } from '../components/Hero'
 import { MissionStats } from '../components/MissionStats'
 import { FeaturedMission } from '../components/FeaturedMission'
 import { SpaceTimeline } from '../components/SpaceTimeline'
@@ -6,7 +7,7 @@ import { Button } from '../components/ui/Button'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { Tag } from '../components/ui/Tag'
 import { ApodFeature } from '../components/ApodFeature'
-import { MilkyWayMap } from '../components/MilkyWayMap'
+import { StarsSection } from '../components/StarsSection'
 import { MoonCard } from '../components/MoonCard'
 import { Link } from 'react-router-dom'
 import { faq, news, moons } from '../data'
@@ -19,12 +20,51 @@ export function HomePage({ favorites, onToggleFavorite }) {
 
   return (
     <>
+      <Hero />
       <PlanetExplorer
         favorites={favorites}
         onToggleFavorite={onToggleFavorite}
       />
-      <MissionStats />
       <FeaturedMission />
+      <MissionStats />
+      <StarsSection favorites={favorites} onToggleFavorite={onToggleFavorite} />
+
+      <section className="section moons-preview" id="moons">
+        <div className="container">
+          <SectionHeading
+            eyebrow={t('satelliteRegistry')}
+            title={
+              <>
+                {t('everyMoon')}
+              </>
+            }
+            meta={`${moons.length} ${t('satelliteRegistry')}`}
+          />
+          <ul className="grid moons-grid moons-grid--preview">
+            {[
+              'moon-earth',
+              'phobos-mars',
+              'io-jupiter',
+              'europa-jupiter',
+              'ganymede-jupiter',
+              'titan-saturn',
+              'enceladus-saturn',
+              'triton-neptune',
+            ]
+              .map((id) => moons.find((m) => m.id === id))
+              .filter(Boolean)
+              .map((moon, index) => (
+                <MoonCard key={moon.id} moon={moon} index={index} />
+              ))}
+          </ul>
+          <div className="moons-preview__more">
+            <Button to="/moons" variant="ghost">
+              {t('openRegistry')}
+            </Button>
+          </div>
+        </div>
+      </section>
+
       <SpaceTimeline />
 
       <section className="section faq-section" id="faq">
@@ -101,44 +141,6 @@ export function HomePage({ favorites, onToggleFavorite }) {
           <div className="news-preview__more">
             <Button to="/news" variant="ghost">
               {t('allTransmissions')}
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <MilkyWayMap />
-
-      <section className="section moons-preview" id="moons">
-        <div className="container">
-          <SectionHeading
-            eyebrow={t('satelliteRegistry')}
-            title={
-              <>
-                {t('everyMoon')}
-              </>
-            }
-            meta={`${moons.length} ${t('satelliteRegistry')}`}
-          />
-          <ul className="grid moons-grid moons-grid--preview">
-            {[
-              'moon-earth',
-              'phobos-mars',
-              'io-jupiter',
-              'europa-jupiter',
-              'ganymede-jupiter',
-              'titan-saturn',
-              'enceladus-saturn',
-              'triton-neptune',
-            ]
-              .map((id) => moons.find((m) => m.id === id))
-              .filter(Boolean)
-              .map((moon, index) => (
-                <MoonCard key={moon.id} moon={moon} index={index} />
-              ))}
-          </ul>
-          <div className="moons-preview__more">
-            <Button to="/moons" variant="ghost">
-              {t('openRegistry')}
             </Button>
           </div>
         </div>

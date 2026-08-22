@@ -1,11 +1,13 @@
 :root {
+  color-scheme: dark;
+
   /* Palette — dark cinematic space UI */
   --bg: #05070d;
   --surface: #0b1020;
   --surface-2: #0e1530;
   --primary: #7c5cff;
   --blue: #42c8ff;
-  --purple: #a855f7;
+  --purple: #9333ea;
   --accent: #ffb86b;
   --text: #f5f7ff;
   --muted: #8992a8;
@@ -24,6 +26,7 @@
   /* Layout */
   --container: 1180px;
   --gutter: clamp(1.25rem, 4vw, 4rem);
+  --nav-h: 70px;
 
   /* Elevation */
   --z-star: -1;

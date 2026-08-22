@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { LOCALES, DEFAULT_LOCALE, isRtl } from './locales'
-import { t, ui, labelOf, monthsOf, dataOf, formatTemplate, nameOf, sectionTitle, typeLabel, missionTypeLabel, statusLabel, filterLabel, tagLabel, categoryLabel, groupLabel, metricLabel, formatDay } from './index'
+import { t, ui, labelOf, monthsOf, dataOf, formatTemplate, nameOf, sectionTitle, typeLabel, missionTypeLabel, statusLabel, filterLabel, tagLabel, categoryLabel, groupLabel, metricLabel, formatDay, ensureLocale, isLocaleLoaded } from './index'
 
 const STORAGE_KEY = 'orbit-locale'
 
@@ -21,6 +21,13 @@ function readInitial() {
 
 export function LanguageProvider({ children }) {
   const [code, setCode] = useState(readInitial)
+  const [localeTick, setLocaleTick] = useState(0)
+
+  useEffect(() => {
+    if (!isLocaleLoaded(code)) {
+      ensureLocale(code).then(() => setLocaleTick((n) => n + 1))
+    }
+  }, [code])
 
   useEffect(() => {
     const locale = t(code)
@@ -34,7 +41,7 @@ export function LanguageProvider({ children }) {
     } catch {
       /* ignore */
     }
-  }, [code])
+  }, [code, localeTick])
 
   const value = useMemo(
     () => ({
@@ -60,7 +67,8 @@ export function LanguageProvider({ children }) {
       metricLabel: (key) => metricLabel(code, key),
       formatDay: (date) => formatDay(code, date),
     }),
-    [code]
+    // localeTick: re-render once an async-loaded locale lands
+    [code, localeTick]
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

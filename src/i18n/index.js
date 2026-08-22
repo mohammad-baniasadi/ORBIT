@@ -1,10 +1,5 @@
-import g1 from './translations/group1.js'
-import g2 from './translations/group2.js'
-import g3 from './translations/group3.js'
-import g4 from './translations/group4.js'
-import g5 from './translations/group5.js'
-import g6 from './translations/group6.js'
-import { stringOverlays } from './strings'
+import en from './locales-data/en.js'
+import { LOCALES, DEFAULT_LOCALE } from './locales'
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -22,14 +17,49 @@ function merge(base, overlay) {
   return out
 }
 
-const baseGroups = [g1, g2, g3, g4, g5, g6]
+const localeLoaders = {
+  'fa-IR': () => import('./locales-data/fa-IR.js'),
+  'fa-AF': () => import('./locales-data/fa-AF.js'),
+  ar: () => import('./locales-data/ar.js'),
+  he: () => import('./locales-data/he.js'),
+  az: () => import('./locales-data/az.js'),
+  tr: () => import('./locales-data/tr.js'),
+  uz: () => import('./locales-data/uz.js'),
+  'fa-TJ': () => import('./locales-data/fa-TJ.js'),
+  'zh-CN': () => import('./locales-data/zh-CN.js'),
+  hi: () => import('./locales-data/hi.js'),
+  de: () => import('./locales-data/de.js'),
+  es: () => import('./locales-data/es.js'),
+  fr: () => import('./locales-data/fr.js'),
+  ru: () => import('./locales-data/ru.js'),
+}
 
-export const translations = {}
+export const translations = { en }
 
-for (const group of baseGroups) {
-  for (const code of Object.keys(group)) {
-    translations[code] = merge(group[code] || {}, stringOverlays[code] || {})
+export function isLocaleLoaded(code) {
+  return Boolean(translations[code])
+}
+
+export function resolveInitialLocale() {
+  if (typeof window === 'undefined') return DEFAULT_LOCALE
+  try {
+    const saved = window.localStorage.getItem('orbit-locale')
+    if (saved && LOCALES.some((l) => l.code === saved)) return saved
+  } catch {
+    /* ignore */
   }
+  const nav = navigator.language || DEFAULT_LOCALE
+  if (LOCALES.some((l) => l.code === nav)) return nav
+  return DEFAULT_LOCALE
+}
+
+export async function ensureLocale(code) {
+  if (!code || translations[code]) return translations[code] || translations.en
+  const loader = localeLoaders[code]
+  if (!loader) return translations.en
+  const mod = await loader()
+  translations[code] = mod.default
+  return translations[code]
 }
 
 export const t = (code) => translations[code] || translations.en

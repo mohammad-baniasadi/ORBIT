@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { missions } from '../data'
+import { missions, getPlanetById } from '../data'
 import { SectionHeading } from '../components/ui/SectionHeading'
 import { Reveal } from '../components/ui/Reveal'
 import { SearchBar } from '../components/SearchBar'
 import { MissionCard } from '../components/MissionCard'
 import { EmptyState } from '../components/EmptyState'
 import { useLanguage } from '../i18n/LanguageContext'
+import { buildSearchIndex, searchIndex } from '../utils/search'
 
 const GROUPS = [
   { id: 'all', labelKey: 'allFlights', test: () => true },
@@ -29,28 +30,46 @@ const GROUPS = [
 export function MissionsPage({ favorites, onToggleFavorite }) {
   const [search, setSearch] = useState('')
   const [group, setGroup] = useState('all')
-  const { t, fmt } = useLanguage()
+  const { t, fmt, code, nameOf, statusLabel, missionTypeLabel, data } = useLanguage()
+
+  const missionIndex = useMemo(() => {
+    const profiles = data().missions || {}
+    return buildSearchIndex(missions, (mission) => {
+      const destination = getPlanetById(mission.destination)
+      return [
+        mission.name,
+        mission.code,
+        mission.agency,
+        mission.craft,
+        String(mission.year),
+        statusLabel(mission.status),
+        missionTypeLabel(mission.type),
+        destination ? nameOf('planets', destination.name) : mission.destination,
+        mission.tagline,
+        mission.summary,
+        profiles[mission.id]?.tagline,
+        profiles[mission.id]?.summary,
+      ]
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code])
 
   const visible = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const ids = searchIndex(missionIndex, search)
     const active = GROUPS.find((g) => g.id === group)
     return missions
       .filter((mission) => active.test(mission.type))
-      .filter(
-        (mission) =>
-          !query ||
-          mission.name.toLowerCase().includes(query) ||
-          mission.code.toLowerCase().includes(query)
-      )
+      .filter((mission) => ids.includes(mission.id))
       .slice()
       .sort((a, b) => b.year - a.year)
-  }, [search, group])
+  }, [search, group, missionIndex])
 
   return (
     <section className="section page">
       <div className="container">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow={t('flightArchive')}
             title={
               <>

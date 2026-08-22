@@ -440,7 +440,6 @@ export const FILTERS = [
   { id: 'rocky', label: 'Rocky' },
   { id: 'gas', label: 'Gas' },
   { id: 'ice', label: 'Ice' },
-  { id: 'moon', label: 'Moon' },
   { id: 'dwarf', label: 'Dwarf' },
 ]
 

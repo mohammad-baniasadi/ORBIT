@@ -1,33 +1,48 @@
-import { useCallback, useState, lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { useCallback, useEffect, useState, lazy, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useFavorites } from './hooks/useFavorites'
+import { useLanguage } from './i18n/LanguageContext'
 import { BootSplash } from './components/BootSplash'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
 import { HomePage } from './pages/HomePage'
-import { PlanetPage } from './pages/PlanetPage'
-import { FavoritesPage } from './pages/FavoritesPage'
-import { MissionPage } from './pages/MissionPage'
-import { MissionsPage } from './pages/MissionsPage'
-import { MissionDetailPage } from './pages/MissionDetailPage'
-import { TimelinePage } from './pages/TimelinePage'
-import { LearnPage } from './pages/LearnPage'
-import { ArticlePage } from './pages/ArticlePage'
-import { ComparePage } from './pages/ComparePage'
-import { AboutPage } from './pages/AboutPage'
-import { NewsPage } from './pages/NewsPage'
-import { MoonsPage } from './pages/MoonsPage'
-import { MoonDetailPage } from './pages/MoonDetailPage'
-import { LegalPage } from './pages/LegalPage'
-import { NotFoundPage } from './pages/NotFoundPage'
 import { SpaceNavigator } from './components/SpaceNavigator'
+
+const lazyPage = (loader) =>
+  lazy(() => loader().then((m) => ({ default: m[Object.keys(m)[0]] })))
+
+const PlanetPage = lazyPage(() => import('./pages/PlanetPage'))
+const FavoritesPage = lazyPage(() => import('./pages/FavoritesPage'))
+const MissionPage = lazyPage(() => import('./pages/MissionPage'))
+const MissionsPage = lazyPage(() => import('./pages/MissionsPage'))
+const MissionDetailPage = lazyPage(() => import('./pages/MissionDetailPage'))
+const TimelinePage = lazyPage(() => import('./pages/TimelinePage'))
+const LearnPage = lazyPage(() => import('./pages/LearnPage'))
+const ArticlePage = lazyPage(() => import('./pages/ArticlePage'))
+const ComparePage = lazyPage(() => import('./pages/ComparePage'))
+const AboutPage = lazyPage(() => import('./pages/AboutPage'))
+const NewsPage = lazyPage(() => import('./pages/NewsPage'))
+const MoonsPage = lazyPage(() => import('./pages/MoonsPage'))
+const MoonDetailPage = lazyPage(() => import('./pages/MoonDetailPage'))
+const StarDetailPage = lazyPage(() => import('./pages/StarDetailPage'))
+const LegalPage = lazyPage(() => import('./pages/LegalPage'))
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'))
 
 const CorridorVoyage = lazy(() =>
   import('./components/CorridorVoyage').then((m) => ({ default: m.CorridorVoyage }))
 )
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   const favorites = useFavorites()
+  const { t } = useLanguage()
   const [booted, setBooted] = useState(false)
   const handleBootDone = useCallback(() => setBooted(true), [])
 
@@ -39,10 +54,15 @@ export default function App() {
   return (
     <BrowserRouter>
       {!booted && <BootSplash onDone={handleBootDone} />}
+      <ScrollToTop />
       <div className="starfield" aria-hidden="true" />
+      <a className="skip-link" href="#main">
+        {t('skipToContent')}
+      </a>
       <Navbar favoriteCount={favorites.count} />
       <main id="main">
-        <Routes>
+        <Suspense fallback={<div className="voyage-loading" aria-hidden="true" />}>
+          <Routes>
           <Route path="/" element={<HomePage {...shared} />} />
           <Route
             path="/explore"
@@ -51,6 +71,18 @@ export default function App() {
                 <CorridorVoyage />
               </Suspense>
             }
+          />
+          <Route
+            path="/planets/moon"
+            element={<Navigate to="/moons/moon-earth" replace />}
+          />
+          <Route
+            path="/planets/europa"
+            element={<Navigate to="/moons/europa-jupiter" replace />}
+          />
+          <Route
+            path="/planets/titan"
+            element={<Navigate to="/moons/titan-saturn" replace />}
           />
           <Route path="/planets/:id" element={<PlanetPage {...shared} />} />
           <Route path="/missions" element={<MissionsPage {...shared} />} />
@@ -61,6 +93,7 @@ export default function App() {
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/moons" element={<MoonsPage />} />
           <Route path="/moons/:id" element={<MoonDetailPage />} />
+          <Route path="/stars/:id" element={<StarDetailPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/news" element={<NewsPage />} />
           <Route path="/privacy" element={<LegalPage kind="privacy" />} />
@@ -68,7 +101,8 @@ export default function App() {
           <Route path="/favorites" element={<FavoritesPage {...shared} />} />
           <Route path="/mission" element={<MissionPage />} />
           <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
       <SpaceNavigator />

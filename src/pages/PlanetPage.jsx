@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getPlanetById, missionsForWorld, planets, moonsForPlanet } from '../data'
-import { PlanetOrb } from '../components/ui/PlanetOrb'
+import { PlanetCanvas } from '../components/ui/PlanetCanvas'
 import { StatBlock } from '../components/ui/StatBlock'
 import { Tag } from '../components/ui/Tag'
 import { SectionHeading } from '../components/ui/SectionHeading'
@@ -106,7 +106,7 @@ export function PlanetPage({ favorites, onToggleFavorite }) {
           <div className="planet-hero__scene">
             <span className="planet-hero__orbit planet-hero__orbit--a" aria-hidden="true" />
             <span className="planet-hero__orbit planet-hero__orbit--b" aria-hidden="true" />
-            <PlanetOrb planet={planet} className="planet-hero__orb" />
+            <PlanetCanvas planet={planet} className="planet-hero__orb" />
           </div>
 
           <div className="planet-hero__copy">

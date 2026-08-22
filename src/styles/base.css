@@ -54,6 +54,19 @@ a {
   color: inherit;
 }
 
+a,
+button,
+select,
+summary,
+input,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--nav-h) + 1.25rem);
+}
+
 h1,
 h2,
 h3,

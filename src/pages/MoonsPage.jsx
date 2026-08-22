@@ -6,31 +6,47 @@ import { SearchBar } from '../components/SearchBar'
 import { EmptyState } from '../components/EmptyState'
 import { MoonCard } from '../components/MoonCard'
 import { useLanguage } from '../i18n/LanguageContext'
+import { buildSearchIndex, searchIndex } from '../utils/search'
 
 const GROUPS = ['all', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
 
 export function MoonsPage() {
   const [search, setSearch] = useState('')
   const [group, setGroup] = useState('all')
-  const { t, fmt, nameOf } = useLanguage()
+  const { t, fmt, nameOf, code, groupLabel, data } = useLanguage()
 
-  const groupLabel = (gid) =>
+  const planetGroupLabel = (gid) =>
     gid === 'all'
       ? t('allMoons')
       : nameOf('planets', getPlanetById(gid).name)
 
+  const moonIndex = useMemo(() => {
+    const profiles = data().moons || {}
+    return buildSearchIndex(moons, (moon) => {
+      const parent = getPlanetById(moon.planetId)
+      return [
+        nameOf('moons', moon.name),
+        moon.name,
+        moon.planet,
+        parent ? nameOf('planets', parent.name) : '',
+        moon.designation,
+        moon.discoverer,
+        moon.numeral,
+        groupLabel(moon.group),
+        profiles[moon.id]?.subtitle,
+        profiles[moon.id]?.desc,
+        profiles[moon.id]?.fact,
+      ]
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code])
+
   const visible = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const ids = searchIndex(moonIndex, search)
     return moons
       .filter((m) => group === 'all' || m.planetId === group)
-      .filter(
-        (m) =>
-          !query ||
-          m.name.toLowerCase().includes(query) ||
-          (m.designation || '').toLowerCase().includes(query) ||
-          m.planet.toLowerCase().includes(query)
-      )
-  }, [search, group])
+      .filter((m) => ids.includes(m.id))
+  }, [search, group, moonIndex])
 
   const counts = useMemo(() => {
     const acc = { all: moons.length }
@@ -43,6 +59,7 @@ export function MoonsPage() {
       <div className="container">
         <Reveal>
           <SectionHeading
+            as="h1"
             eyebrow={t('satelliteRegistry')}
             title={
               <>
@@ -63,7 +80,7 @@ export function MoonsPage() {
                 aria-pressed={group === gid}
                 onClick={() => setGroup(gid)}
               >
-                {groupLabel(gid)}
+                {planetGroupLabel(gid)}
                 <span className="segmented__count mono">{counts[gid] || 0}</span>
               </button>
             ))}

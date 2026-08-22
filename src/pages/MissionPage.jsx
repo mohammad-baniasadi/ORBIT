@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { planets } from '../data'
-import { PlanetOrb } from '../components/ui/PlanetOrb'
+import { PlanetCanvas } from '../components/ui/PlanetCanvas'
 import { useLanguage } from '../i18n/LanguageContext'
 
 const STORAGE_KEY = 'orbit:missions'
@@ -220,7 +220,9 @@ export function MissionPage() {
                 )
                 return (
                   <li key={mission.code} className="manifest__card">
-                    <PlanetOrb planet={planet} className="manifest__orb" />
+                    {planet ? (
+                      <PlanetCanvas planet={planet} className="manifest__orb" />
+                    ) : null}
                     <div className="manifest__info">
                       <p className="manifest__code mono">{mission.code}</p>
                       <p className="manifest__name">

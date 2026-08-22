@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { getPlanetById } from '../data'
-import { MoonOrb } from './ui/MoonOrb'
+import { MoonCanvas } from './ui/MoonCanvas'
 import { useLanguage } from '../i18n/LanguageContext'
 
 export function formatDiameter(m) {
@@ -8,6 +8,11 @@ export function formatDiameter(m) {
   const km = m.diameterKm || Math.round(m.radiusKm * 2)
   if (km >= 1000) return `${km.toLocaleString()} km`
   return `${Math.round(km)} km`
+}
+
+export function moonOrbSize(m) {
+  if (!m.radiusKm) return 36
+  return Math.max(30, Math.min(96, 14 + Math.log10(m.radiusKm + 1) * 24))
 }
 
 export function MoonCard({ moon, index = 0 }) {
@@ -27,7 +32,7 @@ export function MoonCard({ moon, index = 0 }) {
     <li className="moon-card" style={{ '--i': index }}>
       <Link to={`/moons/${moon.id}`} className="moon-card__link">
         <div className="moon-card__visual">
-          <MoonOrb moon={moon} />
+          <MoonCanvas moon={moon} style={{ '--size': `${moonOrbSize(moon)}px` }} />
           <span className="moon-card__numeral mono">
             {moon.numeral ? `${moon.numeral} · ` : ''}
             {parentName}

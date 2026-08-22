@@ -6,6 +6,7 @@ import { PlanetFilter } from './PlanetFilter'
 import { PlanetGrid } from './PlanetGrid'
 import { EmptyState } from './EmptyState'
 import { useLanguage } from '../i18n/LanguageContext'
+import { buildSearchIndex, searchIndex } from '../utils/search'
 
 const TEMP_RANGES = [
   { id: 'any', label: 'Any temp', test: () => true },
@@ -25,7 +26,7 @@ const TEMP_KEYS = { any: 'tempAny', cold: 'tempCold', mild: 'tempMild', hot: 'te
 const SORT_KEYS = { sun: 'sortNearest', far: 'sortFarthest', name: 'sortAlpha', moons: 'sortMoons' }
 
 export function PlanetExplorer({ favorites, onToggleFavorite }) {
-  const { t } = useLanguage()
+  const { t, code, nameOf, typeLabel, data } = useLanguage()
   const [search, setSearch] = useState('')
   const [type, setType] = useState('all')
   const [temp, setTemp] = useState('any')
@@ -35,30 +36,53 @@ export function PlanetExplorer({ favorites, onToggleFavorite }) {
   const sortLabel = (id) => t(SORT_KEYS[id] || 'sortNearest')
 
   const counts = useMemo(() => {
-    const result = { all: planets.length }
+    const result = { all: 0 }
     for (const planet of planets) {
+      if (planet.type === 'moon') continue
+      result.all += 1
       result[planet.type] = (result[planet.type] || 0) + 1
     }
     return result
   }, [])
 
+  const planetIndex = useMemo(() => {
+    const profiles = data().planets || {}
+    return buildSearchIndex(
+      planets.filter((planet) => planet.type !== 'moon'),
+      (planet) => [
+        nameOf('planets', planet.name),
+        planet.name,
+        planet.subtitle,
+        planet.distanceLabel,
+        planet.temperature,
+        planet.dayLabel,
+        String(planet.moons),
+        profiles[planet.id]?.subtitle,
+        profiles[planet.id]?.desc,
+        profiles[planet.id]?.fact,
+        profiles[planet.id]?.atmo,
+        profiles[planet.id]?.day,
+        typeLabel(planet.type),
+      ]
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code])
+
   const visiblePlanets = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const ids = searchIndex(planetIndex, search)
     const range = TEMP_RANGES.find((r) => r.id === temp)
     const sorter = SORTS.find((s) => s.id === sort)
     return planets
+      .filter((planet) => ids.includes(planet.id))
       .filter((planet) => {
+        if (planet.type === 'moon') return false
         const matchesType = type === 'all' || planet.type === type
-        const matchesSearch =
-          !query ||
-          planet.name.toLowerCase().includes(query) ||
-          planet.subtitle.toLowerCase().includes(query)
         const matchesTemp = range.test(planet.tempC)
-        return matchesType && matchesSearch && matchesTemp
+        return matchesType && matchesTemp
       })
       .slice()
       .sort(sorter.fn)
-  }, [search, type, temp, sort])
+  }, [search, type, temp, sort, planetIndex])
 
   const hasResults = visiblePlanets.length > 0
 

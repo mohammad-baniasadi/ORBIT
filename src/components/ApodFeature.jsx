@@ -6,11 +6,13 @@ import { useLanguage } from '../i18n/LanguageContext'
 export function ApodFeature({ className = '' }) {
   const [state, setState] = useState({ status: 'loading', apod: null })
   const [reloadKey, setReloadKey] = useState(0)
+  const [imgFailed, setImgFailed] = useState(false)
   const { t, fmt, formatDay } = useLanguage()
 
   useEffect(() => {
     let cancelled = false
     setState({ status: 'loading', apod: null })
+    setImgFailed(false)
 
     fetchApod().then((apod) => {
       if (cancelled) return
@@ -23,6 +25,12 @@ export function ApodFeature({ className = '' }) {
   }, [reloadKey])
 
   const retry = () => setReloadKey((key) => key + 1)
+
+  const apodUrl = state.apod?.url || ''
+  const apodIsImage =
+    apodUrl.length > 0 &&
+    !/\.(mp4|webm|mov)(\?|$)/i.test(apodUrl) &&
+    !/youtube\.com|youtu\.be|vimeo\.com/i.test(apodUrl)
 
   return (
     <article className={`apod ${className}`} aria-busy={state.status === 'loading'}>
@@ -46,16 +54,21 @@ export function ApodFeature({ className = '' }) {
       {state.status === 'ready' && state.apod && (
         <>
           <figure className="apod__media">
-            <img
-              src={state.apod.url}
-              alt={state.apod.title}
-              width="1200"
-              height="630"
-              loading="lazy"
-              onError={(event) => {
-                event.currentTarget.src = '/images/apod-demo.svg'
-              }}
-            />
+            {apodIsImage && !imgFailed ? (
+              <img
+                src={apodUrl}
+                alt={state.apod.title}
+                width="1200"
+                height="630"
+                loading="lazy"
+                onError={() => setImgFailed(true)}
+              />
+            ) : (
+              <div className="apod__fallback" role="img" aria-label={state.apod.title}>
+                <span className="mono">APOD · OFFLINE CAPTURE</span>
+                <span className="apod__fallback-sub">demo frame</span>
+              </div>
+            )}
             <figcaption className="apod__date mono">
               {formatDay(state.apod.date)}
             </figcaption>

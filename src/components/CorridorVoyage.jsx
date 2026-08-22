@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as THREE from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars, Line } from '@react-three/drei'
-import { planets } from '../data'
+import { planets, getStarById } from '../data'
 import { PlanetOrb } from './ui/PlanetOrb'
+import { StarOrb } from './ui/StarOrb'
 import { useSmoothScroll, prefersReducedMotion } from '../hooks/useSmoothScroll'
 import { getPlanetCanvas, hexToRgb } from '../utils/planetTextures'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -37,8 +38,13 @@ const PLANET_ORDER = [
 
 const PLANET_STOPS = PLANET_ORDER.map((id) => planets.find((p) => p.id === id)).filter(Boolean)
 
+// The Sun is the opening stop of the corridor. Its canonical values come from
+// ./data/sun.js so edits there are reflected here, in the star grid and in
+// every Sun dossier.
+const SUN_STAR = getStarById('sun')
+
 // Moons that ride along with their parent planet instead of being separate stops.
-// moonId → planetId (the moon must exist in the planets catalog for its texture).
+// moonId â†’ planetId (the moon must exist in the planets catalog for its texture).
 const MOON_ORBITS = {
   earth: { moonId: 'moon', radius: 0.3, distance: 2.05, speed: 0.5, tilt: 0.14, phase: 0 },
   jupiter: { moonId: 'europa', radius: 0.24, distance: 2.6, speed: 0.62, tilt: 0.16, phase: 2.1 },
@@ -49,10 +55,11 @@ const STOPS = [
   {
     id: 'sun',
     planet: null,
-    kicker: 'PROLOGUE · IGNITION',
-    title: 'The Sun',
-    body: 'This is where the story begins — a furnace so vast it could hold every world you will pass in its hand. Lean into the light; it will be dark soon enough.',
-    color: '#ffb054',
+    star: SUN_STAR,
+    kicker: 'PROLOGUE Â· IGNITION',
+    title: SUN_STAR.name,
+    body: SUN_STAR.description,
+    color: SUN_STAR.color,
     radius: 2.4,
     position: [0, 0, 0],
     atmo: false,
@@ -63,7 +70,7 @@ const STOPS = [
   ...PLANET_STOPS.map((planet, i) => ({
     id: planet.id,
     planet,
-    kicker: `STOP ${pad(i + 1)} · ${planet.type.toUpperCase()}`,
+    kicker: `STOP ${pad(i + 1)} Â· ${planet.type.toUpperCase()}`,
     title: planet.name,
     body: planet.description,
     radius: scaleRadius(planet.radiusKm),
@@ -98,6 +105,11 @@ function makeRingTexture(id) {
   canvas.width = 64
   canvas.height = 512
   const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    const tex = new THREE.CanvasTexture(canvas)
+    tex.colorSpace = THREE.SRGBColorSpace
+    return tex
+  }
   const h = 512
   const w = 64
   const stops =
@@ -159,6 +171,11 @@ function makeGlowTexture(hex) {
   canvas.width = size
   canvas.height = size
   const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    const tex = new THREE.CanvasTexture(canvas)
+    tex.colorSpace = THREE.SRGBColorSpace
+    return tex
+  }
   const [r, g, b] = hexToRgb(hex)
   const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
   grad.addColorStop(0, `rgba(${r},${g},${b},0)`)
@@ -176,9 +193,47 @@ function makeGlowTexture(hex) {
 
 const TEX_CACHE = {}
 
+// Lens-flare billboard for the Sun: a soft radial bloom crossed by a thin
+// horizontal streak, drawn once to a canvas and blended additively.
+function makeLensTexture() {
+  const size = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    const tex = new THREE.CanvasTexture(canvas)
+    tex.colorSpace = THREE.SRGBColorSpace
+    return tex
+  }
+  const c = size / 2
+
+  const bloom = ctx.createRadialGradient(c, c, 0, c, c, c)
+  bloom.addColorStop(0, 'rgba(255,244,214,0.95)')
+  bloom.addColorStop(0.1, 'rgba(255,214,140,0.5)')
+  bloom.addColorStop(0.24, 'rgba(255,176,84,0.14)')
+  bloom.addColorStop(0.55, 'rgba(255,122,58,0.05)')
+  bloom.addColorStop(1, 'rgba(255,122,58,0)')
+  ctx.fillStyle = bloom
+  ctx.fillRect(0, 0, size, size)
+
+  const streak = ctx.createLinearGradient(0, c, size, c)
+  streak.addColorStop(0, 'rgba(255,240,200,0)')
+  streak.addColorStop(0.5, 'rgba(255,240,200,0.55)')
+  streak.addColorStop(1, 'rgba(255,240,200,0)')
+  ctx.fillStyle = streak
+  ctx.fillRect(0, c - 2, size, 4)
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
 function getPlanetMap(id) {
   if (!TEX_CACHE[id]) {
-    const tex = new THREE.CanvasTexture(getPlanetCanvas(id))
+    const srcCanvas = getPlanetCanvas(id)
+    if (!srcCanvas) return null
+    const tex = new THREE.CanvasTexture(srcCanvas)
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 4
     TEX_CACHE[id] = tex
@@ -214,11 +269,13 @@ function SunMesh({ stop }) {
   const bodyRef = useRef(null)
   const coronaRef = useRef(null)
   const haloRef = useRef(null)
+  const flareRef = useRef(null)
 
   const maps = useMemo(
     () => ({
       body: getPlanetMap('sun'),
       glow: makeGlowTexture('#ffcf6a'),
+      lens: makeLensTexture(),
     }),
     []
   )
@@ -231,6 +288,9 @@ function SunMesh({ stop }) {
     }
     if (haloRef.current) {
       haloRef.current.material.opacity = 0.16 + Math.sin(t * 0.9 + 1.3) * 0.05
+    }
+    if (flareRef.current) {
+      flareRef.current.material.opacity = 0.7 + Math.sin(t * 0.6) * 0.12
     }
   })
 
@@ -262,6 +322,15 @@ function SunMesh({ stop }) {
           blending={THREE.AdditiveBlending}
         />
       </mesh>
+      <sprite ref={flareRef} scale={[stop.radius * 11, stop.radius * 11, 1]}>
+        <spriteMaterial
+          map={maps.lens}
+          transparent
+          opacity={0.7}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </sprite>
       <pointLight position={[0, 0, 0]} intensity={1.1} distance={70} color="#ffcf8a" />
     </group>
   )
@@ -452,51 +521,73 @@ function StoryCard({ stop, index }) {
   const planet = stop.planet
   const { t, fmt, typeLabel, nameOf, data } = useLanguage()
   const profile = (data().planets && data().planets[stop.id]) || {}
+  const sunProfile = (data().stars && data().stars.sun) || {}
+  const isSun = stop.id === 'sun'
+  const sunStar = stop.star
   const sunBody = (data().voyage && data().voyage.sunBody) || stop.body
-  const localTitle = stop.id === 'sun' ? t('sunTitle') : nameOf('planets', stop.title)
-  const localKicker =
-    stop.id === 'sun'
-      ? t('voyagePrologue')
-      : fmt(t('voyageStop'), { n: pad(index), type: typeLabel(planet.type) })
-  const localBody = stop.id === 'sun' ? sunBody : profile.desc || stop.body
-  const localFact = stop.id === 'sun' ? null : profile.fact || planet.fact
-  const localDay = stop.id === 'sun' ? null : profile.day || planet.dayLabel
+  const localTitle = isSun ? t('sunTitle') : nameOf('planets', stop.title)
+  const localKicker = isSun
+    ? t('voyagePrologue')
+    : fmt(t('voyageStop'), { n: pad(index), type: typeLabel(planet.type) })
+  const localBody = isSun ? sunBody : profile.desc || stop.body
+  const localFact = isSun ? null : profile.fact || planet.fact
+  const localDay = isSun ? null : profile.day || planet.dayLabel
 
   return (
     <div className="story-card">
       <p className="story-card__kicker mono">{localKicker}</p>
       <h2 className="story-card__title">{localTitle}</h2>
       <p className="story-card__lead">{localBody}</p>
-      {planet && (
+      {(planet || isSun) && (
         <>
-          <dl className="story-card__telemetry">
-            <div>
-              <dt>{t('storyDistance')}</dt>
-              <dd className="mono">{planet.distanceLabel}</dd>
-            </div>
-            <div>
-              <dt>{t('storyDay')}</dt>
-              <dd className="mono">{localDay}</dd>
-            </div>
-            <div>
-              <dt>{t('storyGravity')}</dt>
-              <dd className="mono">{planet.gravity}</dd>
-            </div>
-            <div>
-              <dt>{t('storyMoons')}</dt>
-              <dd className="mono">{planet.moons}</dd>
-            </div>
-            <div>
-              <dt>{t('storyTemp')}</dt>
-              <dd className="mono">{planet.temperature}</dd>
-            </div>
-          </dl>
+          {planet ? (
+            <dl className="story-card__telemetry">
+              <div>
+                <dt>{t('storyDistance')}</dt>
+                <dd className="mono">{planet.distanceLabel}</dd>
+              </div>
+              <div>
+                <dt>{t('storyDay')}</dt>
+                <dd className="mono">{localDay}</dd>
+              </div>
+              <div>
+                <dt>{t('storyGravity')}</dt>
+                <dd className="mono">{planet.gravity}</dd>
+              </div>
+              <div>
+                <dt>{t('storyMoons')}</dt>
+                <dd className="mono">{planet.moons}</dd>
+              </div>
+              <div>
+                <dt>{t('storyTemp')}</dt>
+                <dd className="mono">{planet.temperature}</dd>
+              </div>
+            </dl>
+          ) : (
+            <dl className="story-card__telemetry story-card__telemetry--sun">
+              <div>
+                <dt>{t('storyDistance')}</dt>
+                <dd className="mono">{sunStar.distance}</dd>
+              </div>
+              <div>
+                <dt>{t('storyTemp')}</dt>
+                <dd className="mono">{sunStar.tempLabel}</dd>
+              </div>
+              <div>
+                <dt>{t('mass')}</dt>
+                <dd className="mono">{sunStar.massLabel}</dd>
+              </div>
+            </dl>
+          )}
           <p className="story-card__signal">
             <span className="mono">{t('signalLabel')}</span>
-            {localFact}
+            {isSun ? sunProfile.fact || sunStar.fact : localFact}
           </p>
-          <Link to={`/planets/${planet.id}`} className="btn btn--ghost">
-            {t('openFullDossier')} <span aria-hidden="true">→</span>
+          <Link
+            to={isSun ? `/stars/${sunStar.id}` : `/planets/${planet.id}`}
+            className="btn btn--ghost"
+          >
+            {t('openFullDossier')} <span aria-hidden="true">â†’</span>
           </Link>
         </>
       )}
@@ -626,8 +717,8 @@ export function CorridorVoyage() {
                 <div className="voyage__stop-orb">
                   <PlanetOrb planet={s.planet} />
                 </div>
-              ) : s.id === 'sun' ? (
-                <div className="voyage__sun-orb" aria-hidden="true" />
+              ) : s.star ? (
+                <StarOrb star={s.star} className="voyage__sun-orb" />
               ) : null}
               <div className="container">
                 <StoryCard stop={s} index={i} />

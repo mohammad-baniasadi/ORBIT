@@ -13,12 +13,23 @@ export function BootSplash({ onDone }) {
   const { t } = useLanguage()
 
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    let seen
+    try {
+      seen = sessionStorage.getItem('orbit:booted')
+    } catch {
+      seen = null
+    }
+    if (seen || prefersReducedMotion()) {
       onDone()
       return
     }
-    const hide = setTimeout(() => setLeaving(true), 1500)
-    const remove = setTimeout(onDone, 2300)
+    try {
+      sessionStorage.setItem('orbit:booted', '1')
+    } catch {
+      // storage unavailable — splash simply shows every visit
+    }
+    const hide = setTimeout(() => setLeaving(true), 900)
+    const remove = setTimeout(onDone, 1500)
     return () => {
       clearTimeout(hide)
       clearTimeout(remove)
